@@ -7,7 +7,7 @@ Uses **Firebase** for authentication, **Chakra UI** for components, and **MongoD
 ### Dependencies
 Install the following:
 * [Node.js](https://nodejs.org) (includes `npm`)
-* [uv](https://astral.sh)
+* [uv](https://astral.sh) (add `uvicorn`)
 
 ### 1. Clone the repository
 ```shell
