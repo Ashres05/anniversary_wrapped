@@ -7,5 +7,5 @@ __pycache__/
 *$py.class
 
 # Data folder
-data/*
-!data/.gitkeep
+etl/data/*
+!etl/data/.gitkeep
