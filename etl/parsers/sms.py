@@ -40,11 +40,11 @@ def decode_attr_body(blob: bytes | None) -> str | None:
         return None
     
     ts = typedstream.unarchive_from_data(blob)
-    body = (
-        getattr(ts.contents[0], "value", None) 
-        if hasattr(ts, "contents") and ts.contents
-        else getattr(ts, "value", None)
-    )
+    body = ts.contents[0] if hasattr(ts, "contents") and ts.contents else ts
+    
+    # Dig into attr value until string is retrieved
+    while hasattr(body, "value"):
+        body = body.value
     
     if body is None:
         return None
@@ -94,7 +94,7 @@ def parse_sms(path: Path, handle_id: str | int) -> list[dict]:
         d["body"] = text if text else decode_attr_body(attributed_body)
         d["timestamp"] = datetime.fromtimestamp(t[2] / 1000000000 + APPLE_EPOCH_OFFSET)
         d["is_reaction"] = bool(t[5] >= 2000 and t[5] <= 2007)
-        d["is_from_me"] = t[3]
+        d["is_from_me"] = bool(t[3] == 1)
         d["has_media"] = t[4]
         l.append(d)
     return l
