@@ -1,0 +1,25 @@
+[project]
+name = "etl"
+version = "0.1.0"
+description = "Anniversary Webapp inspired by Spotify Wrapped."
+readme = "../README.md"
+authors = [
+    { name = "Ashres05", email = "ashres05@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "dotenv>=0.9.9",
+    "pymongo>=4.20.3",
+    "pytypedstream>=0.1.0",
+    "pyyaml>=6.0.5",
+]
+
+[project.scripts]
+etl = "uv run python run_parsers.py"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = false
