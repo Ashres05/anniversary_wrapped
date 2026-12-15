@@ -5,7 +5,7 @@ import typedstream
 
 """Extracts .db file, then transforms into a usable document for MongoDB."""
 
-def _verify_path(path: str | Path) -> Path:
+def verify_path(path: str | Path) -> Path:
     """
     Validates target path.
     Args:
@@ -76,9 +76,9 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
         international_code (str): International code of target sms user (default +1 for North America).
     Returns:
         List of dictionaries with sms information on:
-            body (either Text or ), date, is_from_me, and cache_has_attachments
+            body (either Text or Attributed Body), timestamp, is_from_me, and has_media
     """
-    path = _verify_path(path)
+    path = verify_path(path)
     number = _verify_phone_number(tgt_number, international_code)
     
     con = sqlite3.connect(path)
@@ -86,12 +86,13 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
     cur.execute(
         """
         SELECT
-            m.text, m.attributedBody, m.date, m.is_from_me, m.cache_has_attachments
+            m.text, m.attributedBody, m.date, m.is_from_me, m.cache_has_attachments, m.associated_message_type
         FROM
             message m
             JOIN handle h ON h.ROWID = m.handle_id
         WHERE
             h.id = ?
+            AND h.is_delivered
         ORDER BY
             m.date
         """,
@@ -104,10 +105,11 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
         d = {}
         text = t[0]
         attributed_body = t[1]
-        
-        d['body'] = text if text else decode_attr_body(attributed_body)
-        d['date'] = t[2]
-        d['is_from_me'] = t[3]
-        d['cache_has_attachments'] = t[4]
+        d["service"] = "sms"
+        d["body"] = text if text else decode_attr_body(attributed_body)
+        d["timestamp"] = t[2]
+        d["is_reaction"] = bool(t[6] >= 2000 and t[6] <= 2007)
+        d["is_from_me"] = t[3]
+        d["has_media"] = t[4]
         l.append(d)
     return l
