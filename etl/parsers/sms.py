@@ -77,7 +77,6 @@ def parse_sms(path: Path, handle_id: str | int) -> list[dict]:
             JOIN handle h ON h.ROWID = m.handle_id
         WHERE
             m.handle_id = ?
-            AND m.is_delivered
         ORDER BY
             m.date
         """,
@@ -96,7 +95,7 @@ def parse_sms(path: Path, handle_id: str | int) -> list[dict]:
             datetime.fromtimestamp(t[2] / 1000000000 + APPLE_EPOCH_OFFSET, tz=timezone.utc) 
             if t[2] else None
         )
-        d["is_reaction"] = bool(t[5] >= 2000 and t[5] <= 2007)
+        d["is_reaction"] = None if t[5] is None else bool(t[5] >= 2000 and t[5] <= 2007)
         d["is_from_me"] = bool(t[3] == 1)
         d["has_media"] = t[4]
         l.append(d)

@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from parsers.utils import verify_path
@@ -31,11 +31,11 @@ def parse_instagram(path: Path) -> list[dict]:
             and timestamp
     """
     path = verify_path(path, is_folder=True)
+    l = []
     for file in [f for f in path.iterdir() if f.is_file()]: 
         with open(file, "r", encoding="utf-8") as f:
             data = json.load(f)
         
-        l = []
         for t in data.get("messages") or []:
             d = {}
             d["service"] = "instagram"
@@ -48,6 +48,6 @@ def parse_instagram(path: Path) -> list[dict]:
                 d["share_text"] = _reverse_encoding(share.get("share_text")) # Can be None
                 d["share_creator"] = share.get("original_content_owner") # Can be None if story reply/react
             
-            d["timestamp"] = datetime.fromtimestamp(t.get("timestamp_ms") / 1000)
+            d["timestamp"] = datetime.fromtimestamp(t.get("timestamp_ms") / 1000, tz=timezone.utc)
             l.append(d)
     return l
