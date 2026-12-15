@@ -107,9 +107,9 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
         attributed_body = t[1]
         d["service"] = "sms"
         d["body"] = text if text else decode_attr_body(attributed_body)
-        d["timestamp"] = t[2]
+        d["timestamp"] = t[3]
         d["is_reaction"] = bool(t[6] >= 2000 and t[6] <= 2007)
-        d["is_from_me"] = t[3]
-        d["has_media"] = t[4]
+        d["is_from_me"] = t[4]
+        d["has_media"] = t[5]
         l.append(d)
     return l
