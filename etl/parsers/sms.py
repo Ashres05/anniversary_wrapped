@@ -63,7 +63,8 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
         international_code (str): International code of target sms user (default +1 for North America).
     Returns:
         List of dictionaries with sms information on:
-            body (either Text or Attributed Body), timestamp, is_from_me, and has_media
+            service (sms), body (either Text or Attributed Body), timestamp, 
+            is_reaction, is_from_me, and has_media
     """
     path = verify_path(path)
     number = _verify_phone_number(tgt_number, international_code)
