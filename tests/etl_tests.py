@@ -21,7 +21,8 @@ def mock_sms_db(tmp_path: Path) -> Path:
     )
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS message (
-            handle_id INTEGER PRIMARY KEY,
+            ROWID INTEGER PRIMARY KEY,
+            handle_id INTEGER,
             text TEXT,
             attributedBody BLOB,
             date INTEGER,
