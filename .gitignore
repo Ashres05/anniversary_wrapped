@@ -12,3 +12,6 @@ etl/data/*
 
 # etl/config yaml file
 etl/config/config.yaml
+
+# Pytest
+.pytest_tmp/
