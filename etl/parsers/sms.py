@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import typedstream
@@ -92,7 +92,10 @@ def parse_sms(path: Path, handle_id: str | int) -> list[dict]:
         attributed_body = t[1]
         d["service"] = "sms"
         d["body"] = text if text else decode_attr_body(attributed_body)
-        d["timestamp"] = datetime.fromtimestamp(t[2] / 1000000000 + APPLE_EPOCH_OFFSET)
+        d["timestamp"] = (
+            datetime.fromtimestamp(t[2] / 1000000000 + APPLE_EPOCH_OFFSET, tz=timezone.utc) 
+            if t[2] else None
+        )
         d["is_reaction"] = bool(t[5] >= 2000 and t[5] <= 2007)
         d["is_from_me"] = bool(t[3] == 1)
         d["has_media"] = t[4]

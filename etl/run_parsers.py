@@ -1,9 +1,12 @@
 import os
+import warnings
 from pathlib import Path
+from datetime import datetime
 from dotenv import load_dotenv
 
 import yaml
 from pymongo import MongoClient
+from pymongo.database import Database
 from parsers.sms import parse_sms
 from parsers.instagram import parse_instagram
 
@@ -19,6 +22,35 @@ INSTAGRAM_FOLDER_PATH = DATA_FOLDER / INSTAGRAM_FOLDER_NAME
 CONFIG_PATH = CONFIG_FOLDER / CONFIG_NAME
 
 load_dotenv()
+
+def _stage_and_create_collection(db: Database, name: str, data: list[dict]) -> None:
+    """
+    Stages and creates a collection in database (db) of name and given data.
+    Stages before dropping data in a creation for ACID compliance.
+    Args:
+        db (Database): _description_
+        name (str): _description_
+        data (list[dict]): _description_
+    """
+    if not data:
+        warnings.warn(f"ETL Warning: No rows inserted into collection '{name}'.")
+        return
+    
+    data_clean = [d for d in data if isinstance(d.get("timestamp"), datetime)]
+    diff = len(data) - len(data_clean)
+    if diff:
+        warnings.warn(
+            f"ETL Warning: Collection '{name}' had data with no timestamp attribute or datetime timestamp. {diff} rows were dropped."
+        )
+    
+    stage_name = f"{name}_staged"
+    stage = db[stage_name]
+    
+    stage.drop() # Drop stage to remove old data
+    stage.insert_many(data)
+    stage.create_index("timestamp")
+    stage.rename(name, dropTarget=True) # Switches from stage to target name in Mongo
+
 
 def main() -> None:
     uri = os.getenv("MONGODB_URI")
@@ -36,23 +68,8 @@ def main() -> None:
     
     with MongoClient(uri) as cluster:
         db = cluster[database]
-        
-        sms_collection = db[sms_collection_name]
-        ig_collection = db[ig_collection_name]
-        
-        # Truncate before insert
-        sms_collection.delete_many({})
-        ig_collection.delete_many({})
-        
-        if sms:
-            sms_collection.insert_many(sms)
-        else:
-            raise Warning("ETL Warning: No rows inserted into sms.")
-        
-        if ig:
-            ig_collection.insert_many(ig)
-        else:
-            raise Warning("ETL Warning: No rows inserted into sms.")
+        _stage_and_create_collection(db, sms_collection_name, sms)
+        _stage_and_create_collection(db, ig_collection_name, ig)
 
 if __name__ == "__main__":
     main()
