@@ -14,11 +14,15 @@ name = "anniversary-wrapped"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "etl" },
     { name = "pytest" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pytest", specifier = ">=9.2.0" }]
+requires-dist = [
+    { name = "etl", virtual = "etl" },
+    { name = "pytest", specifier = ">=9.2.0" },
+]
 
 [[package]]
 name = "backend"
