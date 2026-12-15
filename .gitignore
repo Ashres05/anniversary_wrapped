@@ -9,3 +9,6 @@ __pycache__/
 # Data folder
 etl/data/*
 !etl/data/.gitkeep
+
+# etl/config yaml file
+etl/config/config.yaml

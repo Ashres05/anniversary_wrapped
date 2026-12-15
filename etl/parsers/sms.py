@@ -9,25 +9,23 @@ APPLE_EPOCH_OFFSET = 978307200
 
 """Extracts .db file, then transforms into a usable document for MongoDB."""
 
-def _verify_phone_number(number: str | int, international_code: str) -> str:
+def _verify_handle_id(handle_id: str | int) -> str:
     """
-    Validates phone number.
+    Validates handle id.
     Args:
-        number (str | int): Target phone number.
-        international_code (str): Target international code.
+        handle_id (str | int): Target handle id.
     Returns:
-        Validated number with +INTERNATIONAL_CODE and NUMBER joined format
+        Validated handle id.
     """
-    if not isinstance(international_code, str):
-        raise TypeError("SMS ETL Failure: International Code is not a string")
-    if not isinstance(number, (str, int)):
-        raise TypeError("SMS ETL Failure: Phone number is not a string or integer")
-    if not international_code:
-        raise ValueError("SMS ETL Failure: International Code is empty")
-    if not number:
-        raise ValueError("SMS ETL Failure: Phone number is empty")
-    
-    return international_code + number
+    if not isinstance(handle_id, (str, int)):
+        raise TypeError("SMS ETL Failure: Handle ID is not a string")
+    if not handle_id:
+        raise ValueError("SMS ETL Failure: Handle ID is empty")
+    try:
+        handle_id = int(handle_id)
+    except TypeError:
+        raise TypeError(f"SMS ETL Failure: Handle ID, {handle_id} cannot be converted to integer.")
+    return handle_id
 
 
 def decode_attr_body(blob: bytes | None) -> str | None:
@@ -55,19 +53,18 @@ def decode_attr_body(blob: bytes | None) -> str | None:
     return body_clean or None
 
 
-def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+1') -> list[dict]:
+def parse_sms(path: Path, handle_id: str | int) -> list[dict]:
     """
     Args:
         path (Path): Path to target db file.
-        tgt_number (str | int): Number of target sms user.
-        international_code (str): International code of target sms user (default +1 for North America).
+        handle_id (str | int): Target user handle id in sms.db
     Returns:
         List of dictionaries with sms information on:
             service (sms), body (either Text or Attributed Body), timestamp, 
             is_reaction, is_from_me, and has_media
     """
     path = verify_path(path)
-    number = _verify_phone_number(tgt_number, international_code)
+    handle_id = _verify_handle_id(handle_id)
     
     con = sqlite3.connect(path)
     cur = con.cursor()
@@ -79,12 +76,12 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
             message m
             JOIN handle h ON h.ROWID = m.handle_id
         WHERE
-            h.id = ?
+            m.handle_id = ?
             AND m.is_delivered
         ORDER BY
             m.date
         """,
-        (number,)
+        (handle_id,)
     )
     rows = cur.fetchall()
     l = []
