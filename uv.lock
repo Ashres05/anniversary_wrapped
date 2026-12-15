@@ -13,16 +13,16 @@ members = [
 name = "anniversary-wrapped"
 version = "0.1.0"
 source = { editable = "." }
-dependencies = [
-    { name = "etl" },
+
+[package.dev-dependencies]
+dev = [
     { name = "pytest" },
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "etl", virtual = "etl" },
-    { name = "pytest", specifier = ">=9.2.0" },
-]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "backend"
