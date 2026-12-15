@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from run_parsers import verify_path
+from parsers.utils import verify_path
 
 
 def _reverse_encoding(text: str | None) -> str | None:
@@ -31,7 +31,7 @@ def parse_instagram(path: Path) -> list[dict]:
             and timestamp
     """
     path = verify_path(path, is_folder=True)
-    for file in enumerate([f for f in path.iterdir() if f.is_file()]): 
+    for file in [f for f in path.iterdir() if f.is_file()]: 
         with open(file, "r", encoding="utf-8") as f:
             data = json.load(f)
         

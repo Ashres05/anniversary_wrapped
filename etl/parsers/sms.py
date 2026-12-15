@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 import typedstream
-from run_parsers import verify_path
+from parsers.utils import verify_path
 
 APPLE_EPOCH_OFFSET = 978307200
 
@@ -80,7 +80,7 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
             JOIN handle h ON h.ROWID = m.handle_id
         WHERE
             h.id = ?
-            AND h.is_delivered
+            AND m.is_delivered
         ORDER BY
             m.date
         """,
@@ -95,9 +95,9 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
         attributed_body = t[1]
         d["service"] = "sms"
         d["body"] = text if text else decode_attr_body(attributed_body)
-        d["timestamp"] = datetime.fromtimestamp(t[3] / 1000000 + APPLE_EPOCH_OFFSET)
-        d["is_reaction"] = bool(t[6] >= 2000 and t[6] <= 2007)
-        d["is_from_me"] = t[4]
-        d["has_media"] = t[5]
+        d["timestamp"] = datetime.fromtimestamp(t[2] / 1000000000 + APPLE_EPOCH_OFFSET)
+        d["is_reaction"] = bool(t[5] >= 2000 and t[5] <= 2007)
+        d["is_from_me"] = t[3]
+        d["has_media"] = t[4]
         l.append(d)
     return l
