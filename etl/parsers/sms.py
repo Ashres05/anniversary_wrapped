@@ -1,6 +1,8 @@
 import sqlite3
 from pathlib import Path
 
+import typedstream
+
 """Extracts .db file, then transforms into a usable document for MongoDB."""
 
 def _verify_path(path: str | Path) -> Path:
@@ -41,6 +43,31 @@ def _verify_phone_number(number: str | int, international_code: str) -> str:
     return international_code + number
 
 
+def decode_attr_body(blob: bytes | None) -> str | None:
+    """
+    Decodes a given attribute body into string (or None if empty).
+    Args:
+        blob (bytes | None): Target attribute_body binary object
+    Returns:
+        Cleaned body as a string (or None if empty).
+    """
+    if not blob:
+        return None
+    
+    ts = typedstream.unarchive_from_data(blob)
+    body = (
+        getattr(ts.contents[0], "value", None) 
+        if hasattr(ts, "contents") and ts.contents
+        else getattr(ts, "value", None)
+    )
+    
+    if body is None:
+        return None
+    
+    body_clean = str(body).replace("\ufffc", "").strip()
+    return body_clean or None
+
+
 def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+1') -> list[dict]:
     """
     Args:
@@ -49,7 +76,7 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
         international_code (str): International code of target sms user (default +1 for North America).
     Returns:
         List of dictionaries with sms information on:
-            text, attributed_body, date, is_from_me, and cache_has_attachments
+            body (either Text or ), date, is_from_me, and cache_has_attachments
     """
     path = _verify_path(path)
     number = _verify_phone_number(tgt_number, international_code)
@@ -73,11 +100,12 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
     rows = cur.fetchall()
     l = []
     
-    # TODO: Clean up attached binary bytes among text before send
     for t in rows:
         d = {}
-        d['text'] = t[0]
-        d['attibutedBody'] = t[1]
+        text = t[0]
+        attributed_body = t[1]
+        
+        d['body'] = text if text else decode_attr_body(attributed_body)
         d['date'] = t[2]
         d['is_from_me'] = t[3]
         d['cache_has_attachments'] = t[4]
