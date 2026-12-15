@@ -1,8 +1,11 @@
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 
 import typedstream
 from run_parsers import verify_path
+
+APPLE_EPOCH_OFFSET = 978307200
 
 """Extracts .db file, then transforms into a usable document for MongoDB."""
 
@@ -91,7 +94,7 @@ def parse_sms(path: Path, tgt_number: str | int, *, international_code: str = '+
         attributed_body = t[1]
         d["service"] = "sms"
         d["body"] = text if text else decode_attr_body(attributed_body)
-        d["timestamp"] = t[3]
+        d["timestamp"] = datetime.fromtimestamp(t[3] / 1000000 + APPLE_EPOCH_OFFSET)
         d["is_reaction"] = bool(t[6] >= 2000 and t[6] <= 2007)
         d["is_from_me"] = t[4]
         d["has_media"] = t[5]
