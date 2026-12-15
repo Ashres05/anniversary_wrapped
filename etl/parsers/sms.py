@@ -2,25 +2,9 @@ import sqlite3
 from pathlib import Path
 
 import typedstream
+from run_parsers import verify_path
 
 """Extracts .db file, then transforms into a usable document for MongoDB."""
-
-def verify_path(path: str | Path) -> Path:
-    """
-    Validates target path.
-    Args:
-        path (str | Path): Target path
-    Returns:
-        Validated path.
-    """
-    try:
-        path = Path(path) if not isinstance(path, Path) else path
-    except TypeError as e:
-        raise TypeError(f"SMS ETL Failure: Path {path} is not a path and could not be converted to one.") from e
-    if not path.exists():
-        raise FileNotFoundError(f"SMS ETL Failure: Path {path} does not exist.")
-    return path
-
 
 def _verify_phone_number(number: str | int, international_code: str) -> str:
     """
