@@ -47,7 +47,8 @@ def _stage_and_create_collection(db: Database, name: str, data: list[dict]) -> N
     stage = db[stage_name]
     
     stage.drop() # Drop stage to remove old data
-    stage.insert_many(data)
+    if data_clean:
+        stage.insert_many(data_clean)
     stage.create_index("timestamp")
     stage.rename(name, dropTarget=True) # Switches from stage to target name in Mongo
 
