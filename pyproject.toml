@@ -26,9 +26,11 @@ etl = { workspace = true }
 
 [tool.pytest.ini_options]
 pythonpath = [".", "etl"]
+python_files = ["test_*.py", "*_test.py", "*_tests.py"]
 addopts = "--basetemp=.pytest_tmp"
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
 ]
+
