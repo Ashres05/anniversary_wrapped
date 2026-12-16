@@ -45,8 +45,8 @@ def parse_instagram(path: Path) -> list[dict]:
             d["text"] = text
             d["is_reaction"] = (
                 isinstance(text, str)
-                and text.startswith("Reacted ")
-                and (text.rstrip().endswith(" to your message")
+                and (
+                    (text.startswith("Reacted ") and text.rstrip().endswith(" to your message"))
                     or text.rstrip() == "Liked a message"
                 )
             )
