@@ -25,7 +25,7 @@ members = ["etl", "backend"]
 etl = { workspace = true }
 
 [tool.pytest.ini_options]
-pythonpath = [".", "etl"]
+pythonpath = ["."]
 addopts = "--basetemp=.pytest_tmp"
 
 [dependency-groups]

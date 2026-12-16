@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from parsers.utils import verify_path
+from .utils import verify_path
 
 
 def _reverse_encoding(text: str | None) -> str | None:
