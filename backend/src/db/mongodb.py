@@ -10,7 +10,7 @@ load_dotenv()
 
 @lru_cache(maxsize=1)
 def get_client() -> MongoClient:
-    uri = os.environ["MONGODB_URI"]
+    uri = os.getenv("MONGODB_URI")
     return MongoClient(
         uri,
         maxPoolSize=10,
@@ -19,5 +19,5 @@ def get_client() -> MongoClient:
 
 def get_db() -> Database:
     client = get_client()
-    db_name = os.environ["MONGODB_DATABASE_NAME"]
+    db_name = os.getenv("MONGODB_DATABASE_NAME")
     return client[db_name]
