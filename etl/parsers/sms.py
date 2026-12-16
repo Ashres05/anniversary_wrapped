@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import typedstream
-from parsers.utils import verify_path
+from .utils import verify_path
 
 APPLE_EPOCH_OFFSET = 978307200
 

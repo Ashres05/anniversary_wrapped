@@ -21,8 +21,7 @@ def mock_sms_db(tmp_path: Path) -> Path:
     )
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS message (
-            ROWID INTEGER PRIMARY KEY,
-            handle_id INTEGER,
+            handle_id INTEGER PRIMARY KEY,
             text TEXT,
             attributedBody BLOB,
             date INTEGER,
@@ -128,4 +127,5 @@ def test_parse_instagram(mock_ig_folder: Path) -> None:
     assert(msg["sender"] == "Alice Smith")
     assert(msg["text"] == "Hey, how are you?")
     assert(not msg["is_share"])
+    assert(not msg["is_reaction"])
     assert(msg["timestamp"] == datetime(2024, 12, 15, 19, 0, tzinfo=timezone.utc))
