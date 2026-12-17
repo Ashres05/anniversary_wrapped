@@ -75,7 +75,8 @@ def get_summary(db: Database, config: dict, *, sms_name: str, ig_name: str) -> l
         ig_name (str): Instagram collection name
 
     Returns:
-        list[dict]: List of 1 dict with KPIs from config queried from sms and IG collections.
+        list[dict]: List of 1 dict with KPIs from config queried from sms and IG collections,
+                    the overall number of messages (IG and SMS), and number of reels.
     """
     sms = db[sms_name]
     ig = db[ig_name]
