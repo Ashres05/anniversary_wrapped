@@ -59,5 +59,6 @@ def get_cached_wrapped_metrics() -> list[dict]:
 def get_wrapped_metrics() -> list[dict]:
     return list(SUMMARY_COLLECTION.find({}, {"_id": 0}))
 
+# TODO: Create admin endpoint to invalidate/reset cache.
 
 app.include_router(router)

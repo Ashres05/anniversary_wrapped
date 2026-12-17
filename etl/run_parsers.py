@@ -81,8 +81,8 @@ def get_summary(db: Database, config: dict, *, sms_name: str, ig_name: str) -> l
     sms = db[sms_name]
     ig = db[ig_name]
     
-    sms_msg_num = sms.count_documents({"is_reaction": False})
-    ig_msg_num = ig.count_documents({"is_reaction": False})
+    sms_msg_num = sms.count_documents({"is_reaction": {"$ne": True}})
+    ig_msg_num = ig.count_documents({"is_reaction": {"$ne": True}})
     
     prefix = re.escape("https://www.instagram.com/reel/")
     num_reels_sent = ig.count_documents({
