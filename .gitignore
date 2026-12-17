@@ -10,8 +10,9 @@ __pycache__/
 etl/data/*
 !etl/data/.gitkeep
 
-# etl/config yaml file
+# yaml files
 etl/config/config.yaml
+backend/config/config.yaml
 
 # Pytest
 .pytest_tmp/
