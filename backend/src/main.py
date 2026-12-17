@@ -23,15 +23,15 @@ SUMMARY_COLLECTION = DB[os.getenv("MONGODB_COLLECTION_SUMMARY")]
 def get_cached_wrapped_metrics() -> list[dict]:
     try:
         wrapped = get_wrapped_metrics()
-    except (ServerSelectionTimeoutError, ConnectionFailure):
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Internal server is currently unavailable."
-        )
     except (ExecutionTimeout, NetworkTimeout):
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail="Internal server query timed out."
+        )
+    except (ServerSelectionTimeoutError, ConnectionFailure):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Internal server is currently unavailable."
         )
     except OperationFailure:
         raise HTTPException(
