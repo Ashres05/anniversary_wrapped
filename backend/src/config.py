@@ -10,7 +10,7 @@ ENV_FILE = BASE_DIR / ".env"
 class Settings(BaseSettings):
     # Required auth
     app_password: SecretStr = Field(min_length=8)
-    mongodb_uri: SecretStr = Field(min_length=32)
+    mongodb_uri: SecretStr = Field(min_length=1)
     jwt_secret_key: SecretStr
     
     mongodb_database_name: str = Field(min_length=1)

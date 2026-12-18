@@ -20,8 +20,8 @@ def verify_password(attempt: str, settings: Settings) -> bool:
         bool: whether the args are equal or not.
     """
     return secrets.compare_digest(
-        attempt.strip().encode("utf-8"),
-        settings.app_password.get_secret_value().strip().encode("utf-8")
+        attempt.encode("utf-8"),
+        settings.app_password.get_secret_value().encode("utf-8")
     )
 
 
