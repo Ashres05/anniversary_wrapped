@@ -12,7 +12,7 @@ COPY pyproject.toml uv.lock ./
 COPY backend/pyproject.toml ./backend/
 COPY etl/pyproject.toml ./etl/
 
-RUN uv export --frozen --no-dev --no-editable --no-emit-workspace --package "backend" -o requirements.txt && \
+RUN uv export --locked --no-dev --no-editable --no-emit-workspace --package "backend" -o requirements.txt && \
     uv pip install --system --no-cache -r requirements.txt
 
 COPY backend/src/ ./src/
