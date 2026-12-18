@@ -1,4 +1,3 @@
-import os
 from functools import lru_cache
 
 from fastapi import APIRouter, FastAPI, HTTPException, status
@@ -10,13 +9,15 @@ from pymongo.errors import (
     PyMongoError,
     ServerSelectionTimeoutError,
 )
+from src.config import get_settings
 from src.db.mongodb import get_db
 
 app = FastAPI()
 router = APIRouter(prefix="/api")
 
-DB = get_db()
-SUMMARY_COLLECTION = DB[os.getenv("MONGODB_COLLECTION_SUMMARY")]
+@router.get("/health", status_code=status.HTTP_200_OK)
+def health_check() -> dict:
+    return {"status": "healthy"}
 
 
 @router.get("/wrapped")
@@ -43,7 +44,7 @@ def get_cached_wrapped_metrics() -> list[dict]:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal database error occured."
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal server error occured."
@@ -57,7 +58,10 @@ def get_cached_wrapped_metrics() -> list[dict]:
 
 @lru_cache(maxsize=1)
 def get_wrapped_metrics() -> list[dict]:
-    return list(SUMMARY_COLLECTION.find({}, {"_id": 0}))
+    db = get_db()
+    settings = get_settings()
+    summary_collection = db[settings.mongodb_collection_summary]
+    return list(summary_collection.find({}, {"_id": 0}))
 
 # TODO: Create admin endpoint to invalidate/reset cache.
 
