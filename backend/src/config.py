@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     jwt_token_expiration_sec: int = 3600 # 60 minutes
     jwt_hash_algorithm: str = "HS256"
     
+    # S3 config
+    s3_image_url_expiration_sec: int = 3600
+    s3_allowed_image_types: tuple =  (".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic")
+    
     # Environment type
     environment: str = "production"
     
