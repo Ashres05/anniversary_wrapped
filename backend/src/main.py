@@ -1,7 +1,9 @@
-import os
 from functools import lru_cache
+from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, HTTPException, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from pymongo.errors import (
     ConnectionFailure,
     ExecutionTimeout,
@@ -10,20 +12,60 @@ from pymongo.errors import (
     PyMongoError,
     ServerSelectionTimeoutError,
 )
+from src.config import Settings, get_settings
 from src.db.mongodb import get_db
+from src.security import generate_token, verify_password, verify_token
 
-app = FastAPI()
+settings = get_settings()
+is_dev = settings.environment.lower() == "development"
+app = FastAPI(
+    docs_url="/docs" if is_dev else None,
+    redoc_url="/redoc" if is_dev else None,
+    openapi_url="/openapi.json" if is_dev else None,
+)
 router = APIRouter(prefix="/api")
 
-DB = get_db()
-SUMMARY_COLLECTION = DB[os.getenv("MONGODB_COLLECTION_SUMMARY")]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+class LoginRequest(BaseModel):
+    password: str
 
 @router.get("/health", status_code=status.HTTP_200_OK)
 def health_check() -> dict:
     return {"status": "healthy"}
 
 
-@router.get("/wrapped")
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+@router.get("/health", status_code=status.HTTP_200_OK)
+def health_check() -> dict:
+    return {"status": "healthy"}
+
+
+@router.post("/login", status_code=status.HTTP_200_OK)
+def authenticate(
+    payload: LoginRequest,
+    settings: Annotated[Settings, Depends(get_settings)]
+) -> TokenResponse:
+    if not verify_password(payload.password, settings):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Password is incorrect."
+        )
+    token = generate_token(settings)
+    return TokenResponse(access_token=token)
+
+
+@router.get("/wrapped", dependencies=[Depends(verify_token)])
 def get_cached_wrapped_metrics() -> list[dict]:
     try:
         wrapped = get_wrapped_metrics()
@@ -47,7 +89,7 @@ def get_cached_wrapped_metrics() -> list[dict]:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal database error occured."
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal server error occured."
@@ -59,9 +101,13 @@ def get_cached_wrapped_metrics() -> list[dict]:
         )
     return wrapped
 
+
 @lru_cache(maxsize=1)
 def get_wrapped_metrics() -> list[dict]:
-    return list(SUMMARY_COLLECTION.find({}, {"_id": 0}))
+    db = get_db()
+    settings = get_settings()
+    summary_collection = db[settings.mongodb_collection_summary]
+    return list(summary_collection.find({}, {"_id": 0}))
 
 # TODO: Create admin endpoint to invalidate/reset cache.
 
