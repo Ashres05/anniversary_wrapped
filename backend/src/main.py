@@ -17,9 +17,9 @@ from src.security import generate_token, verify_password, verify_token
 
 is_dev = get_settings().environment.lower() == "development"
 app = FastAPI(
-    docs_url=None if is_dev else "/docs",
-    redoc_url=None if is_dev else "/redoc",
-    openapi_url=None if is_dev else "/openapi.json",
+    docs_url="/docs" if is_dev else None,
+    redoc_url="/redoc" if is_dev else None,
+    openapi_url="/openapi.json" if is_dev else None,
 )
 router = APIRouter(prefix="/api")
 
