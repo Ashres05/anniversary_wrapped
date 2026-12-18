@@ -26,7 +26,7 @@ app = FastAPI(
     redoc_url="/redoc" if is_dev else None,
     openapi_url="/openapi.json" if is_dev else None,
 )
-router = APIRouter()
+router = APIRouter(prefix="/api")
 
 app.add_middleware(
     CORSMiddleware,
