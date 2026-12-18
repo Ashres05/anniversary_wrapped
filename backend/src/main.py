@@ -4,6 +4,7 @@ from typing import Annotated
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from mangum import Mangum
 from pydantic import BaseModel
 from pymongo.errors import (
     ConnectionFailure,
@@ -37,10 +38,6 @@ app.add_middleware(
 
 class LoginRequest(BaseModel):
     password: str
-
-@router.get("/health", status_code=status.HTTP_200_OK)
-def health_check() -> dict:
-    return {"status": "healthy"}
 
 
 class TokenResponse(BaseModel):
@@ -146,3 +143,5 @@ def get_wrapped_metrics() -> list[dict]:
 # TODO: Create admin endpoint to invalidate/reset cache.
 
 app.include_router(router)
+handler = Mangum(app, lifespan="off")
+
