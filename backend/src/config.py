@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     
     mongodb_database_name: str = Field(min_length=1)
     aws_s3_bucket: str = Field(min_length=1)
+    aws_s3_region: str = Field(min_length=1)
     mongodb_collection_summary: str = Field(min_length=1)
     mongodb_collection_sms: str = Field(min_length=1)
     mongodb_collection_instagram: str = Field(min_length=1)
@@ -22,6 +23,11 @@ class Settings(BaseSettings):
     # Security config
     jwt_token_expiration_sec: int = 3600 # 60 minutes
     jwt_hash_algorithm: str = "HS256"
+    
+    # S3 config
+    s3_image_url_expiration_sec: int = Field(default=3600, gt=0, le=604800)
+    s3_allowed_image_types: tuple =  (".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic")
+    
     
     # Environment type
     environment: str = "production"

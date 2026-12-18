@@ -19,7 +19,7 @@ cd anniversary_wrapped
 ```shell
 cd backend
 uv sync
-# TODO: Add .env setup for MongoDB & Firebase Admin credentials
+# TODO: Add .env setup for MongoDB, S3, JWT, CORS, APP_PASSWORD
 # uv run fastapi dev
 ```
 
@@ -27,6 +27,5 @@ uv sync
 ```shell
 cd frontend
 npm install
-# TODO: Add .env setup for Firebase client config
 # npm run dev
 ```
