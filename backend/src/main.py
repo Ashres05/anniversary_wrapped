@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Annotated
 
+from botocore.exceptions import ClientError, BotoCoreError
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -14,6 +15,7 @@ from pymongo.errors import (
 )
 from src.config import Settings, get_settings
 from src.db.mongodb import get_db
+from src.services.s3 import get_image_urls
 from src.security import generate_token, verify_password, verify_token
 
 settings = get_settings()
@@ -36,14 +38,20 @@ app.add_middleware(
 class LoginRequest(BaseModel):
     password: str
 
-@router.get("/health", status_code=status.HTTP_200_OK)
-def health_check() -> dict:
-    return {"status": "healthy"}
-
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class S3Image(BaseModel):
+    key: str
+    url: str
+
+
+@router.get("/health", status_code=status.HTTP_200_OK)
+def health_check() -> dict:
+    return {"status": "healthy"}
 
 
 @router.get("/health", status_code=status.HTTP_200_OK)
@@ -100,6 +108,33 @@ def get_cached_wrapped_metrics() -> list[dict]:
             detail="No metrics found in wrapped."
         )
     return wrapped
+
+
+@router.get(
+    "/images",
+    response_model=list[S3Image],
+    dependencies=[Depends(verify_token)],
+)
+def get_s3_images(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> list[S3Image]:
+    try:
+        items = get_image_urls(
+            bucket_name=settings.aws_s3_bucket,
+            region_name=settings.aws_s3_region
+        )
+    except (ClientError, BotoCoreError):
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Failed to retrieve images from storage."
+        )
+    
+    if not items:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No images found in storage."
+        )
+    return [S3Image(**item) for item in items]
 
 
 @lru_cache(maxsize=1)

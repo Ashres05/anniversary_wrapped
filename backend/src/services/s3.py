@@ -14,7 +14,7 @@ def get_s3_client(region_name: str) -> BaseClient:
     )
 
 
-def generate_image_urls(
+def get_image_urls(
     bucket_name: str,
     region_name: str,
     prefix: str = "",
