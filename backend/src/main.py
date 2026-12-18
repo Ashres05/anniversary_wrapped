@@ -15,11 +15,11 @@ from src.config import Settings, get_settings
 from src.db.mongodb import get_db
 from src.security import generate_token, verify_password, verify_token
 
-is_prod = get_settings().environment == "production"
+is_dev = get_settings().environment.lower() == "development"
 app = FastAPI(
-    docs_url=None if is_prod else "/docs",
-    redoc_url=None if is_prod else "/redoc",
-    openapi_url=None if is_prod else "/openapi.json",
+    docs_url=None if is_dev else "/docs",
+    redoc_url=None if is_dev else "/redoc",
+    openapi_url=None if is_dev else "/openapi.json",
 )
 router = APIRouter(prefix="/api")
 
