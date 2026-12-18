@@ -36,6 +36,10 @@ app.add_middleware(
 class LoginRequest(BaseModel):
     password: str
 
+@router.get("/health", status_code=status.HTTP_200_OK)
+def health_check() -> dict:
+    return {"status": "healthy"}
+
 
 class TokenResponse(BaseModel):
     access_token: str
