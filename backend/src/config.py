@@ -8,14 +8,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 ENV_FILE = BASE_DIR / ".env"
 
 class Settings(BaseSettings):
+    # Required auth
     app_password: SecretStr
     mongodb_uri: SecretStr
+    jwt_secret_key: SecretStr
     
     mongodb_database_name: str
     aws_s3_bucket: str
     mongodb_collection_summary: str
     mongodb_collection_sms: str
     mongodb_collection_instagram: str
+    
+    # Security config
+    jwt_token_expiration_sec: int = 3600 # 60 minutes
+    jwt_hash_algorithm: str = "HS256"
+    
+    # Environment type
+    environment: str = "production"
+    
     
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

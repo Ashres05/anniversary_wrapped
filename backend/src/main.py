@@ -1,6 +1,8 @@
 from functools import lru_cache
+from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, HTTPException, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
+from pydantic import BaseModel
 from pymongo.errors import (
     ConnectionFailure,
     ExecutionTimeout,
@@ -9,18 +11,47 @@ from pymongo.errors import (
     PyMongoError,
     ServerSelectionTimeoutError,
 )
-from src.config import get_settings
+from src.config import Settings, get_settings
 from src.db.mongodb import get_db
+from src.security import generate_token, verify_password, verify_token
 
-app = FastAPI()
+is_prod = get_settings().environment == "production"
+app = FastAPI(
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json",
+)
 router = APIRouter(prefix="/api")
+
+class LoginRequest(BaseModel):
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
 
 @router.get("/health", status_code=status.HTTP_200_OK)
 def health_check() -> dict:
     return {"status": "healthy"}
 
 
-@router.get("/wrapped")
+@router.post("/login", status_code=status.HTTP_200_OK)
+def authenticate(
+    payload: LoginRequest,
+    settings: Annotated[Settings, Depends(get_settings)]
+) -> TokenResponse:
+    if not verify_password(payload.password, settings):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Password is incorrect."
+        )
+    token = generate_token(settings)
+    return TokenResponse(access_token=token)
+
+
+@router.get("/wrapped", dependencies=[Depends(verify_token)])
 def get_cached_wrapped_metrics() -> list[dict]:
     try:
         wrapped = get_wrapped_metrics()
@@ -55,6 +86,7 @@ def get_cached_wrapped_metrics() -> list[dict]:
             detail="No metrics found in wrapped."
         )
     return wrapped
+
 
 @lru_cache(maxsize=1)
 def get_wrapped_metrics() -> list[dict]:
