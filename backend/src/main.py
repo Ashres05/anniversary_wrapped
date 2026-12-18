@@ -18,6 +18,10 @@ router = APIRouter(prefix="/api")
 DB = get_db()
 SUMMARY_COLLECTION = DB[os.getenv("MONGODB_COLLECTION_SUMMARY")]
 
+@router.get("/health", status_code=status.HTTP_200_OK)
+def health_check() -> dict:
+    return {"status": "healthy"}
+
 
 @router.get("/wrapped")
 def get_cached_wrapped_metrics() -> list[dict]:
