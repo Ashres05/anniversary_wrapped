@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Annotated
 
-from botocore.exceptions import ClientError, BotoCoreError
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -15,8 +15,8 @@ from pymongo.errors import (
 )
 from src.config import Settings, get_settings
 from src.db.mongodb import get_db
-from src.services.s3 import get_image_urls
 from src.security import generate_token, verify_password, verify_token
+from src.services.s3 import get_image_urls
 
 settings = get_settings()
 is_dev = settings.environment.lower() == "development"
@@ -47,11 +47,6 @@ class TokenResponse(BaseModel):
 class S3Image(BaseModel):
     key: str
     url: str
-
-
-@router.get("/health", status_code=status.HTTP_200_OK)
-def health_check() -> dict:
-    return {"status": "healthy"}
 
 
 @router.get("/health", status_code=status.HTTP_200_OK)

@@ -19,7 +19,7 @@ cd anniversary_wrapped
 ```shell
 cd backend
 uv sync
-# TODO: Add .env setup for MongoDB, S3, JWT, CORS
+# TODO: Add .env setup for MongoDB, S3, JWT, CORS, APP_PASSWORD
 # uv run fastapi dev
 ```
 
