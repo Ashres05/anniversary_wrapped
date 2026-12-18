@@ -26,12 +26,17 @@ class Settings(BaseSettings):
     # Environment type
     environment: str = "production"
     
+    # CORS Origins, default for Localhost
+    cors_origins: list[str] = [
+        "http://localhost:3000",
+    ]
     
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore"
     )
+    
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

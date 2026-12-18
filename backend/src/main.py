@@ -2,6 +2,7 @@ from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pymongo.errors import (
     ConnectionFailure,
@@ -15,13 +16,22 @@ from src.config import Settings, get_settings
 from src.db.mongodb import get_db
 from src.security import generate_token, verify_password, verify_token
 
-is_dev = get_settings().environment.lower() == "development"
+settings = get_settings()
+is_dev = settings.environment.lower() == "development"
 app = FastAPI(
     docs_url="/docs" if is_dev else None,
     redoc_url="/redoc" if is_dev else None,
     openapi_url="/openapi.json" if is_dev else None,
 )
 router = APIRouter(prefix="/api")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
 
 class LoginRequest(BaseModel):
     password: str
